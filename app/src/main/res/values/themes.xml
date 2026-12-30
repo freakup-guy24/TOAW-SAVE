@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.ToawSave" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FAF6EE</item>
+    </style>
+</resources>
