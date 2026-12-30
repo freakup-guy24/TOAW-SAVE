@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import com.toaw.save.ui.ToawRootScreen
+import kotlin.concurrent.thread
 
 class MainActivity : ComponentActivity() {
 
@@ -32,6 +33,13 @@ class MainActivity : ComponentActivity() {
         }
 
         val app = application as ToawApp
+        val autoCleanDays = app.prefs.settings.value.autoCleanDays
+        if (autoCleanDays > 0) {
+            thread(start = true) {
+                app.database.pruneOlderThanDays(autoCleanDays)
+            }
+        }
+
         setContent {
             ToawRootScreen(app = app)
         }

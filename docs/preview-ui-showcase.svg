@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 410" width="920" height="410">
+  <defs>
+    <linearGradient id="deskBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <linearGradient id="glassCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.84"/>
+      <stop offset="100%" stop-color="#E0F2FE" stop-opacity="0.65"/>
+    </linearGradient>
+    <filter id="softBlur"><feGaussianBlur stdDeviation="16"/></filter>
+    <style>
+      .h { font: 900 15px system-ui, sans-serif; }
+      .m { font: 700 10px ui-monospace, monospace; }
+      .b { font: 600 11px system-ui, sans-serif; }
+    </style>
+  </defs>
+  <rect width="920" height="410" rx="18" fill="url(#deskBg)"/>
+  <circle cx="460" cy="190" r="130" fill="#38BDF8" opacity="0.32" filter="url(#softBlur)"/>
+  <circle cx="540" cy="240" r="110" fill="#C084FC" opacity="0.28" filter="url(#softBlur)"/>
+  <g transform="translate(46, 48) skewY(-2)">
+    <rect x="7" y="7" width="248" height="292" rx="12" fill="#1A1917"/>
+    <rect x="0" y="0" width="248" height="292" rx="12" fill="#FAF6EE" stroke="#1A1917" stroke-width="2.5"/>
+    <line x1="22" y1="0" x2="22" y2="292" stroke="#E05A47" stroke-opacity="0.4" stroke-width="1.5"/>
+    <line x1="0" y1="68" x2="248" y2="68" stroke="#E6DEC8"/>
+    <line x1="0" y1="104" x2="248" y2="104" stroke="#E6DEC8"/>
+    <line x1="0" y1="140" x2="248" y2="140" stroke="#E6DEC8"/>
+    <text x="32" y="34" class="h" fill="#1A1917">TOAW-SAVE</text>
+    <text x="32" y="50" class="m" fill="#E05A47">NOTEBOOK (DEFAULT)</text>
+    <rect x="34" y="84" width="194" height="72" rx="6" fill="#FFF1EE" stroke="#1A1917" stroke-width="2"/>
+    <text x="44" y="106" class="h" style="font-size:12px" fill="#1A1917">WhatsApp · Aarav</text>
+    <rect x="148" y="94" width="68" height="18" rx="3" fill="#FFF1EE" stroke="#E05A47" stroke-width="1.5"/>
+    <text x="157" y="107" class="m" fill="#E05A47">DELETED</text>
+    <text x="44" y="132" class="b" fill="#1A1917">"See you at 8!"</text>
+    <rect x="34" y="172" width="194" height="58" rx="6" fill="#FFFDF9" stroke="#1A1917" stroke-width="2"/>
+    <text x="44" y="196" class="h" style="font-size:12px" fill="#1A1917">Telegram · Dev</text>
+    <text x="44" y="215" class="b" fill="#475569">Release v1.2.0 live</text>
+  </g>
+  <g transform="translate(336, 36)">
+    <rect x="0" y="10" width="248" height="296" rx="16" fill="#000000" fill-opacity="0.28"/>
+    <rect x="0" y="0" width="248" height="296" rx="16" fill="url(#glassCard)" stroke="#FFFFFF" stroke-width="1.8"/>
+    <text x="20" y="34" class="h" fill="#0F172A">ACRYLIC GLASS</text>
+    <text x="20" y="50" class="m" fill="#2563EB">ANDROID 12–17 GPU BLUR</text>
+    <rect x="18" y="74" width="212" height="76" rx="10" fill="#FFFFFF" fill-opacity="0.78" stroke="#FFFFFF" stroke-width="1.4"/>
+    <text x="30" y="98" class="h" style="font-size:12px" fill="#0F172A">Signal · Alex</text>
+    <text x="30" y="120" class="b" fill="#334155">Frosted acrylic preview</text>
+    <rect x="18" y="164" width="212" height="76" rx="10" fill="#FDECEC" fill-opacity="0.86" stroke="#E63946" stroke-width="1.4"/>
+    <text x="30" y="188" class="h" style="font-size:12px" fill="#0F172A">Instagram · Sam</text>
+    <text x="30" y="210" class="b" fill="#991B1B">Unsent message recovered</text>
+  </g>
+  <g transform="translate(626, 48) skewY(2)">
+    <rect x="8" y="8" width="248" height="292" rx="12" fill="#071726"/>
+    <rect x="4" y="4" width="248" height="292" rx="12" fill="#38BDF8" fill-opacity="0.45"/>
+    <rect x="0" y="0" width="248" height="292" rx="12" fill="#0F2942" stroke="#5ED3F3" stroke-width="2"/>
+    <line x1="0" y1="68" x2="248" y2="68" stroke="#7EC8F5" stroke-opacity="0.22"/>
+    <line x1="0" y1="104" x2="248" y2="104" stroke="#7EC8F5" stroke-opacity="0.22"/>
+    <line x1="60" y1="0" x2="60" y2="292" stroke="#7EC8F5" stroke-opacity="0.22"/>
+    <line x1="120" y1="0" x2="120" y2="292" stroke="#7EC8F5" stroke-opacity="0.22"/>
+    <line x1="180" y1="0" x2="180" y2="292" stroke="#7EC8F5" stroke-opacity="0.22"/>
+    <text x="20" y="34" class="h" fill="#EBF6FF">BLUEPRINT · 3D</text>
+    <text x="20" y="50" class="m" fill="#5ED3F3">3D TACTILE + GRAPH GRID</text>
+    <rect x="18" y="78" width="212" height="72" rx="8" fill="#143554" stroke="#5ED3F3" stroke-width="1.8"/>
+    <text x="30" y="102" class="h" style="font-size:12px" fill="#EBF6FF">Discord · Core</text>
+    <text x="30" y="124" class="b" fill="#9AC5E8">8 skins · JSON + .TXT vault</text>
+    <rect x="18" y="166" width="212" height="68" rx="8" fill="#1B4369" stroke="#5ED3F3" stroke-width="1.8"/>
+    <text x="30" y="192" class="h" style="font-size:12px" fill="#EBF6FF">Any App Watchlist</text>
+    <text x="30" y="212" class="b" fill="#9AC5E8">ARM32 · ARM64 · x86_64</text>
+  </g>
+  <text x="460" y="388" text-anchor="middle" class="m" fill="#94A3B8">DESIGNED &amp; ENGINEERED BY ASTRIX · OPEN-SOURCE ANDROID VAULT</text>
+</svg>

@@ -1,9 +1,14 @@
 package com.toaw.save.data
 
 enum class NotebookTheme(val id: String, val label: String) {
-    NOTEBOOK("notebook", "Notebook (Default)"),
+    NOTEBOOK("notebook", "Notebook"),
+    ACRYLIC_GLASS("acrylic_glass", "Acrylic Glass"),
+    FROSTED_DARK("frosted_dark", "Frosted Dark"),
     INK_NIGHT("ink_night", "Ink Night"),
-    NORD_PAPER("nord_paper", "Nord Paper");
+    NORD_PAPER("nord_paper", "Nord Paper"),
+    BLUEPRINT("blueprint", "Blueprint"),
+    MINT_JOURNAL("mint_journal", "Mint Journal"),
+    CYBER_NEON("cyber_neon", "Cyber Neon");
 
     companion object {
         fun fromId(id: String?): NotebookTheme =
@@ -11,13 +16,43 @@ enum class NotebookTheme(val id: String, val label: String) {
     }
 }
 
+enum class SurfaceStyle(val id: String, val label: String) {
+    NOTEBOOK_INK("notebook_ink", "Notebook Ink"),
+    ACRYLIC_GLASS("acrylic_glass", "Acrylic Glass"),
+    TACTILE_3D("tactile_3d", "3D Tactile");
+
+    companion object {
+        fun fromId(id: String?): SurfaceStyle =
+            entries.firstOrNull { it.id == id } ?: NOTEBOOK_INK
+    }
+}
+
+enum class PaperPattern(val id: String, val label: String) {
+    RULED("ruled", "Ruled"),
+    GRID("grid", "Graph Grid"),
+    DOTS("dots", "Dot Grid"),
+    PLAIN("plain", "Clean");
+
+    companion object {
+        fun fromId(id: String?): PaperPattern =
+            entries.firstOrNull { it.id == id } ?: RULED
+    }
+}
+
 data class AppSettings(
     val theme: NotebookTheme = NotebookTheme.NOTEBOOK,
+    val surfaceStyle: SurfaceStyle = SurfaceStyle.NOTEBOOK_INK,
+    val paperPattern: PaperPattern = PaperPattern.RULED,
+    val enableBlur: Boolean = true,
     val watchAllApps: Boolean = false,
     val ignoreGroupSummaries: Boolean = true,
     val skipOngoing: Boolean = true,
     val alertOnDelete: Boolean = true,
-    val treatRetractedAsDeleted: Boolean = true
+    val treatRetractedAsDeleted: Boolean = false,
+    val showClearedBadge: Boolean = false,
+    val captureMedia: Boolean = true,
+    val dedupSeconds: Int = 10,
+    val autoCleanDays: Int = 0
 )
 
 data class SavedMessage(

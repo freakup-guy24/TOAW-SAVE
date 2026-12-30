@@ -63,7 +63,8 @@ class ToawNotificationListener : NotificationListenerService() {
                         ?: appLabel
                     ).toString().trim()
 
-                val mediaPath = savePreviewMediaIfAny(notification)
+                val mediaPath = if (settings.captureMedia) savePreviewMediaIfAny(notification) else null
+                val dedupMs = settings.dedupSeconds * 1000L
 
                 val messagingStyle = try {
                     NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(notification)
@@ -86,7 +87,8 @@ class ToawNotificationListener : NotificationListenerService() {
                             sender = sender,
                             content = body,
                             timestamp = ts,
-                            mediaPath = mediaPath
+                            mediaPath = mediaPath,
+                            dedupWindowMs = dedupMs
                         )
                         if (outcome.newlyMarkedDeleted && settings.alertOnDelete) {
                             postDeletedAlert(appLabel, convTitle, outcome.preservedContent)
@@ -115,7 +117,8 @@ class ToawNotificationListener : NotificationListenerService() {
                     sender = baseTitle.ifBlank { appLabel },
                     content = content,
                     timestamp = sbn.postTime,
-                    mediaPath = mediaPath
+                    mediaPath = mediaPath,
+                    dedupWindowMs = dedupMs
                 )
 
                 if (outcome.newlyMarkedDeleted && settings.alertOnDelete) {
@@ -135,7 +138,6 @@ class ToawNotificationListener : NotificationListenerService() {
         val pkg = sbn.packageName ?: return
         if (pkg == packageName) return
 
-        // REASON_APP_CANCEL (8) or REASON_APP_CANCEL_ALL (9) indicates the app itself retracted it
         val isAppRetract = reason == REASON_APP_CANCEL || reason == REASON_APP_CANCEL_ALL
         if (!isAppRetract) return
 
@@ -153,7 +155,8 @@ class ToawNotificationListener : NotificationListenerService() {
         val t = text.trim().lowercase()
         return t == "checking for new messages" ||
             t == "checking for messages" ||
-            t == "backup in progress"
+            t == "backup in progress" ||
+            t == "looking for new messages"
     }
 
     private fun savePreviewMediaIfAny(notification: Notification): String? {

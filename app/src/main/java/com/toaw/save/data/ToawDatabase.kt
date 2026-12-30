@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class ToawDatabase(private val context: Context) :
     SQLiteOpenHelper(context, "toaw_save.db", null, 1) {
@@ -70,15 +73,18 @@ class ToawDatabase(private val context: Context) :
         val patterns = listOf(
             "this message was deleted",
             "you deleted this message",
+            "deleted this message",
             "message was deleted",
             "this message has been deleted",
             "message deleted",
-            "deleted message",
             "this photo was deleted",
             "this video was deleted",
+            "this audio was deleted",
+            "this sticker was deleted",
             "unsent a message",
             "recalled a message",
-            "retracted a message"
+            "retracted a message",
+            "removed a message"
         )
         return patterns.any { norm.contains(it) }
     }
@@ -91,7 +97,8 @@ class ToawDatabase(private val context: Context) :
         sender: String,
         content: String,
         timestamp: Long,
-        mediaPath: String?
+        mediaPath: String?,
+        dedupWindowMs: Long = 10_000L
     ): InsertOutcome {
         val db = writableDatabase
         val now = System.currentTimeMillis()
@@ -101,7 +108,7 @@ class ToawDatabase(private val context: Context) :
                 """
                 SELECT id, content FROM messages
                 WHERE package_name = ? AND title = ? AND is_deleted = 0
-                ORDER BY timestamp DESC LIMIT 1
+                ORDER BY timestamp DESC, id DESC LIMIT 1
                 """.trimIndent(),
                 arrayOf(packageName, title)
             )
@@ -121,15 +128,14 @@ class ToawDatabase(private val context: Context) :
             return InsertOutcome(-1L, false, true, null)
         }
 
-        // Deduplicate identical message for the same thread within 10 seconds
         val dupCursor = db.rawQuery(
             """
             SELECT id FROM messages
             WHERE package_name = ? AND title = ? AND sender = ? AND content = ?
-              AND ABS(timestamp - ?) < 10000
+              AND ABS(timestamp - ?) < ?
             LIMIT 1
             """.trimIndent(),
-            arrayOf(packageName, title, sender, content, timestamp.toString())
+            arrayOf(packageName, title, sender, content, timestamp.toString(), dedupWindowMs.toString())
         )
         dupCursor.use {
             if (it.moveToFirst()) {
@@ -374,6 +380,21 @@ class ToawDatabase(private val context: Context) :
         return VaultStats(total, deleted, watched, mediaBytes)
     }
 
+    fun pruneOlderThanDays(days: Int) {
+        if (days <= 0) return
+        val cutoff = System.currentTimeMillis() - days * 24L * 60L * 60L * 1000L
+        val deleted = writableDatabase.delete("messages", "timestamp < ?", arrayOf(cutoff.toString()))
+        if (deleted > 0) notifyChanged()
+    }
+
+    fun clearMediaOnly() {
+        val mediaDir = File(context.filesDir, "media")
+        if (mediaDir.exists()) mediaDir.deleteRecursively()
+        val cv = ContentValues().apply { putNull("media_path") }
+        writableDatabase.update("messages", cv, null, null)
+        notifyChanged()
+    }
+
     fun clearAllMessages() {
         writableDatabase.delete("messages", null, null)
         val mediaDir = File(context.filesDir, "media")
@@ -408,6 +429,34 @@ class ToawDatabase(private val context: Context) :
             )
         }
         file.writeText(arr.toString(2))
+        return file
+    }
+
+    fun exportAllAsNotebookText(): File {
+        val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
+        val file = File(exportDir, "toaw_save_notebook.txt")
+        val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+        val all = getStreamMessages("", deletedOnly = false, packageFilter = null).reversed()
+        val sb = StringBuilder()
+        sb.appendLine("====================================================")
+        sb.appendLine("  TOAW-SAVE :: NOTIFICATION NOTEBOOK EXPORT")
+        sb.appendLine("  Entries: ${all.size}")
+        sb.appendLine("====================================================")
+        sb.appendLine()
+        for (m in all) {
+            val tag = when {
+                m.isDeleted -> " [DELETED]"
+                m.isRetracted -> " [CLEARED]"
+                else -> ""
+            }
+            sb.appendLine("[${fmt.format(Date(m.timestamp))}] ${m.appName} :: ${m.title}$tag")
+            if (m.sender.isNotBlank() && m.sender != m.title) {
+                sb.appendLine("  From: ${m.sender}")
+            }
+            sb.appendLine("  ${m.content}")
+            sb.appendLine("----------------------------------------------------")
+        }
+        file.writeText(sb.toString())
         return file
     }
 }

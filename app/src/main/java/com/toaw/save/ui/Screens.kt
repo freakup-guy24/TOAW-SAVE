@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.os.Build
 import android.provider.Settings
 import android.text.format.Formatter
 import android.widget.Toast
@@ -15,6 +16,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,6 +32,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -38,6 +42,7 @@ import androidx.compose.material.icons.rounded.Book
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Search
@@ -63,6 +68,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -79,7 +85,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.toaw.save.ToawApp
 import com.toaw.save.data.AppWatchInfo
 import com.toaw.save.data.NotebookTheme
+import com.toaw.save.data.PaperPattern
 import com.toaw.save.data.SavedMessage
+import com.toaw.save.data.SurfaceStyle
 import com.toaw.save.data.ThreadSummary
 import com.toaw.save.service.ToawNotificationListener
 import kotlinx.coroutines.Dispatchers
@@ -94,7 +102,12 @@ fun ToawRootScreen(app: ToawApp) {
     var activeTab by remember { mutableStateOf(MainTab.PAGE_ONE) }
     var selectedThread by remember { mutableStateOf<Pair<String, String>?>(null) }
 
-    ToawNotebookTheme(theme = settings.theme) {
+    ToawNotebookTheme(
+        theme = settings.theme,
+        surfaceStyle = settings.surfaceStyle,
+        paperPattern = settings.paperPattern,
+        enableBlur = settings.enableBlur
+    ) {
         val p = LocalNotebookPalette.current
 
         NotebookPaperBackground {
@@ -123,11 +136,10 @@ fun ToawRootScreen(app: ToawApp) {
                         }
                     }
 
-                    // Bottom Inked Tab Bar
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(p.cardSurface)
+                            .background(p.cardSurface.copy(alpha = if (settings.surfaceStyle == SurfaceStyle.ACRYLIC_GLASS) 0.85f else 1f))
                             .border(width = 2.dp, color = p.ink)
                             .navigationBarsPadding()
                             .padding(horizontal = 10.dp, vertical = 8.dp),
@@ -174,7 +186,7 @@ private fun BottomNavItem(
     val p = LocalNotebookPalette.current
     val shape = RoundedCornerShape(4.dp)
     val bg = if (selected) p.ink else p.cardSurface
-    val fg = if (selected) p.cardSurface else p.ink
+    val fg = if (selected) p.paperBg else p.ink
 
     Row(
         modifier = modifier
@@ -287,7 +299,6 @@ fun PageOneScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // Header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -304,12 +315,12 @@ fun PageOneScreen(
                     letterSpacing = 1.sp
                 )
                 Text(
-                    text = "PAGE 01 · NOTIFICATION NOTEBOOK",
+                    text = "PAGE 01 · ${settings.theme.label.uppercase()} · ${settings.surfaceStyle.label.uppercase()}",
                     color = p.accentRed,
-                    fontSize = 11.sp,
+                    fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace,
-                    letterSpacing = 0.8.sp
+                    letterSpacing = 0.6.sp
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -329,12 +340,14 @@ fun PageOneScreen(
                     shadowOffset = 2.dp,
                     contentPadding = PaddingValues(8.dp),
                     onClick = {
-                        val next = when (settings.theme) {
-                            NotebookTheme.NOTEBOOK -> NotebookTheme.INK_NIGHT
-                            NotebookTheme.INK_NIGHT -> NotebookTheme.NORD_PAPER
-                            NotebookTheme.NORD_PAPER -> NotebookTheme.NOTEBOOK
+                        val all = NotebookTheme.entries
+                        val next = all[(all.indexOf(settings.theme) + 1) % all.size]
+                        val autoSurface = when (next) {
+                            NotebookTheme.ACRYLIC_GLASS, NotebookTheme.FROSTED_DARK -> SurfaceStyle.ACRYLIC_GLASS
+                            else -> settings.surfaceStyle
                         }
-                        app.prefs.update { it.copy(theme = next) }
+                        app.prefs.update { it.copy(theme = next, surfaceStyle = autoSurface) }
+                        Toast.makeText(context, "Theme: ${next.label}", Toast.LENGTH_SHORT).show()
                     }
                 ) {
                     Icon(
@@ -356,7 +369,7 @@ fun PageOneScreen(
                 item {
                     InkedBox(
                         modifier = Modifier.fillMaxWidth(),
-                        backgroundColor = p.highlightYellow.copy(alpha = if (p.isDark) 0.35f else 0.7f),
+                        backgroundColor = p.highlightYellow.copy(alpha = if (p.isDark) 0.35f else 0.75f),
                         onClick = {
                             context.startActivity(
                                 Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(
@@ -492,6 +505,7 @@ fun PageOneScreen(
                 items(streamMessages, key = { it.id }) { m ->
                     StreamMessageCard(
                         msg = m,
+                        showClearedBadge = settings.showClearedBadge,
                         onCopy = { copyText(context, m.content) },
                         onOpenThread = { onOpenThread(m.packageName, m.title) }
                     )
@@ -579,6 +593,7 @@ private fun ThreadRowCard(
 @Composable
 private fun StreamMessageCard(
     msg: SavedMessage,
+    showClearedBadge: Boolean,
     onCopy: () -> Unit,
     onOpenThread: () -> Unit
 ) {
@@ -618,7 +633,10 @@ private fun StreamMessageCard(
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (msg.isDeleted) {
-                        DeletedStampBadge(label = if (msg.isRetracted) "RETRACTED" else "DELETED")
+                        DeletedStampBadge(label = "DELETED")
+                        Spacer(Modifier.width(6.dp))
+                    } else if (showClearedBadge && msg.isRetracted) {
+                        ClearedStampBadge()
                         Spacer(Modifier.width(6.dp))
                     }
                     Icon(
@@ -668,6 +686,7 @@ fun ThreadDetailScreen(
 ) {
     val p = LocalNotebookPalette.current
     val context = LocalContext.current
+    val settings by app.prefs.settings.collectAsState()
     val updates by app.database.updates.collectAsState()
     var messages by remember { mutableStateOf<List<SavedMessage>>(emptyList()) }
     var askDeleteThread by remember { mutableStateOf(false) }
@@ -704,7 +723,6 @@ fun ThreadDetailScreen(
             .statusBarsPadding()
             .navigationBarsPadding()
     ) {
-        // Top Bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -784,6 +802,9 @@ fun ThreadDetailScreen(
                                         }
                                     )
                                     Spacer(Modifier.width(8.dp))
+                                } else if (settings.showClearedBadge && m.isRetracted) {
+                                    ClearedStampBadge()
+                                    Spacer(Modifier.width(8.dp))
                                 }
                                 Text(
                                     text = formatTimeShort(m.timestamp),
@@ -843,7 +864,6 @@ fun AppsWatchlistScreen(app: ToawApp) {
         withContext(Dispatchers.IO) {
             val pm = context.packageManager
             val installed = pm.getInstalledApplications(PackageManager.GET_META_DATA)
-            val watchedSet = app.database.getWatchedPackages()
             val counts = app.database.getPerAppCounts()
 
             if (!app.prefs.isFirstLaunchSeedDone()) {
@@ -944,7 +964,7 @@ fun AppsWatchlistScreen(app: ToawApp) {
                             checked = settings.watchAllApps,
                             onCheckedChange = { on -> app.prefs.update { it.copy(watchAllApps = on) } },
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = p.cardSurface,
+                                checkedThumbColor = p.paperBg,
                                 checkedTrackColor = p.accentRed
                             )
                         )
@@ -1028,7 +1048,7 @@ fun AppsWatchlistScreen(app: ToawApp) {
                                     }
                                 },
                                 colors = SwitchDefaults.colors(
-                                    checkedThumbColor = p.cardSurface,
+                                    checkedThumbColor = p.paperBg,
                                     checkedTrackColor = p.accentBlue
                                 )
                             )
@@ -1040,6 +1060,7 @@ fun AppsWatchlistScreen(app: ToawApp) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun VaultSettingsScreen(app: ToawApp) {
     val p = LocalNotebookPalette.current
@@ -1080,7 +1101,7 @@ fun VaultSettingsScreen(app: ToawApp) {
                 letterSpacing = 0.8.sp
             )
             Text(
-                text = "OPEN-SOURCE · LOCAL-ONLY STORAGE",
+                text = "ANDROID ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) · LOCAL VAULT · BY ASTRIX",
                 color = p.accentRed,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
@@ -1110,19 +1131,93 @@ fun VaultSettingsScreen(app: ToawApp) {
             item {
                 InkedBox(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        Text("THEME SKIN", color = p.ink, fontWeight = FontWeight.Black, fontSize = 14.sp)
-                        Spacer(Modifier.height(10.dp))
+                        Text("SURFACE & GLASS STYLE", color = p.ink, fontWeight = FontWeight.Black, fontSize = 14.sp)
+                        Spacer(Modifier.height(8.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            NotebookTheme.entries.forEach { t ->
+                            SurfaceStyle.entries.forEach { st ->
                                 InkedChip(
-                                    label = t.label.substringBefore(" ("),
-                                    selected = settings.theme == t,
-                                    onClick = { app.prefs.update { it.copy(theme = t) } },
+                                    label = st.label,
+                                    selected = settings.surfaceStyle == st,
+                                    onClick = { app.prefs.update { it.copy(surfaceStyle = st) } },
                                     modifier = Modifier.weight(1f)
                                 )
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Text("PAPER PATTERN", color = p.ink, fontWeight = FontWeight.Black, fontSize = 12.sp)
+                        Spacer(Modifier.height(6.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            PaperPattern.entries.forEach { pat ->
+                                InkedChip(
+                                    label = pat.label,
+                                    selected = settings.paperPattern == pat,
+                                    onClick = { app.prefs.update { it.copy(paperPattern = pat) } },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            Spacer(Modifier.height(8.dp))
+                            SettingToggleRow(
+                                title = "Hardware RenderEffect Blur",
+                                subtitle = "Android 12–17 GPU frosted blur behind Acrylic Glass cards",
+                                checked = settings.enableBlur,
+                                onCheckedChange = { v -> app.prefs.update { it.copy(enableBlur = v) } }
+                            )
+                        }
+                    }
+                }
+            }
+
+            item {
+                InkedBox(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Text("THEME SKINS (8)", color = p.ink, fontWeight = FontWeight.Black, fontSize = 14.sp)
+                        Spacer(Modifier.height(10.dp))
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            NotebookTheme.entries.forEach { t ->
+                                val pal = paletteFor(t)
+                                val selected = settings.theme == t
+                                Row(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .background(if (selected) p.ink else p.cardTint)
+                                        .border(1.6.dp, p.ink, RoundedCornerShape(6.dp))
+                                        .clickable {
+                                            val autoSurf = when (t) {
+                                                NotebookTheme.ACRYLIC_GLASS, NotebookTheme.FROSTED_DARK -> SurfaceStyle.ACRYLIC_GLASS
+                                                else -> settings.surfaceStyle
+                                            }
+                                            app.prefs.update { it.copy(theme = t, surfaceStyle = autoSurf) }
+                                        }
+                                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(12.dp)
+                                            .clip(CircleShape)
+                                            .background(pal.paperBg)
+                                            .border(1.2.dp, pal.accentRed, CircleShape)
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        text = t.label,
+                                        color = if (selected) p.paperBg else p.ink,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                }
                             }
                         }
                     }
@@ -1132,18 +1227,30 @@ fun VaultSettingsScreen(app: ToawApp) {
             item {
                 InkedBox(modifier = Modifier.fillMaxWidth()) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("CAPTURE RULES", color = p.ink, fontWeight = FontWeight.Black, fontSize = 14.sp)
+                        Text("CAPTURE & DELETION ENGINE", color = p.ink, fontWeight = FontWeight.Black, fontSize = 14.sp)
                         SettingToggleRow(
                             title = "Alert on Deleted Message",
-                            subtitle = "Post a local notification when a deleted message is caught",
+                            subtitle = "Post a local notification when a real deleted message is caught",
                             checked = settings.alertOnDelete,
                             onCheckedChange = { v -> app.prefs.update { it.copy(alertOnDelete = v) } }
                         )
                         SettingToggleRow(
-                            title = "Mark App-Retracted as Deleted",
-                            subtitle = "Tag notifications removed silently by the sender app",
+                            title = "Show 'CLEARED' Tag on Read",
+                            subtitle = "Show subtle tag when an app clears a notification after you read it",
+                            checked = settings.showClearedBadge,
+                            onCheckedChange = { v -> app.prefs.update { it.copy(showClearedBadge = v) } }
+                        )
+                        SettingToggleRow(
+                            title = "Treat App-Cleared as Deleted",
+                            subtitle = "Aggressive mode: marks read/cleared notifications as DELETED (keep OFF for accuracy)",
                             checked = settings.treatRetractedAsDeleted,
                             onCheckedChange = { v -> app.prefs.update { it.copy(treatRetractedAsDeleted = v) } }
+                        )
+                        SettingToggleRow(
+                            title = "Capture Preview Media",
+                            subtitle = "Save notification photos & sender avatars into app storage",
+                            checked = settings.captureMedia,
+                            onCheckedChange = { v -> app.prefs.update { it.copy(captureMedia = v) } }
                         )
                         SettingToggleRow(
                             title = "Ignore Group Summaries",
@@ -1162,59 +1269,129 @@ fun VaultSettingsScreen(app: ToawApp) {
             }
 
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    InkedBox(
-                        modifier = Modifier.weight(1f),
-                        backgroundColor = p.accentBlue,
-                        onClick = {
-                            scope.launch(Dispatchers.IO) {
-                                val file = app.database.exportAllAsJson()
-                                val uri = FileProvider.getUriForFile(
-                                    context,
-                                    "${context.packageName}.fileprovider",
-                                    file
+                InkedBox(modifier = Modifier.fillMaxWidth()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("RETENTION & DEDUPLICATION", color = p.ink, fontWeight = FontWeight.Black, fontSize = 14.sp)
+                        Text("Auto-clean messages older than:", color = p.mutedInk, fontSize = 12.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(0 to "Never", 7 to "7 Days", 30 to "30 Days", 90 to "90 Days").forEach { (days, lbl) ->
+                                InkedChip(
+                                    label = lbl,
+                                    selected = settings.autoCleanDays == days,
+                                    onClick = {
+                                        app.prefs.update { it.copy(autoCleanDays = days) }
+                                        if (days > 0) {
+                                            scope.launch(Dispatchers.IO) { app.database.pruneOlderThanDays(days) }
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f)
                                 )
-                                val share = Intent(Intent.ACTION_SEND).apply {
-                                    type = "application/json"
-                                    putExtra(Intent.EXTRA_STREAM, uri)
-                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                }
-                                withContext(Dispatchers.Main) {
-                                    context.startActivity(
-                                        Intent.createChooser(share, "Export TOAW-SAVE Archive")
-                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    )
-                                }
                             }
                         }
+                        Spacer(Modifier.height(4.dp))
+                        Text("Duplicate skip window:", color = p.mutedInk, fontSize = 12.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(5, 10, 30).forEach { sec ->
+                                InkedChip(
+                                    label = "${sec}s",
+                                    selected = settings.dedupSeconds == sec,
+                                    onClick = { app.prefs.update { it.copy(dedupSeconds = sec) } },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically
+                        InkedBox(
+                            modifier = Modifier.weight(1f),
+                            backgroundColor = p.accentBlue,
+                            onClick = {
+                                scope.launch(Dispatchers.IO) {
+                                    val file = app.database.exportAllAsJson()
+                                    shareExportFile(context, file, "application/json", "Export TOAW-SAVE JSON")
+                                }
+                            }
                         ) {
-                            Icon(Icons.Rounded.Share, contentDescription = null, tint = p.cardSurface, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("EXPORT JSON", color = p.cardSurface, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Rounded.Share, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("EXPORT JSON", color = Color.White, fontWeight = FontWeight.Black, fontSize = 12.sp)
+                            }
+                        }
+
+                        InkedBox(
+                            modifier = Modifier.weight(1f),
+                            backgroundColor = p.ink,
+                            onClick = {
+                                scope.launch(Dispatchers.IO) {
+                                    val file = app.database.exportAllAsNotebookText()
+                                    shareExportFile(context, file, "text/plain", "Export TOAW-SAVE Notebook")
+                                }
+                            }
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Rounded.Description, contentDescription = null, tint = p.paperBg, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("EXPORT .TXT", color = p.paperBg, fontWeight = FontWeight.Black, fontSize = 12.sp)
+                            }
                         }
                     }
 
-                    InkedBox(
-                        modifier = Modifier.weight(1f),
-                        backgroundColor = p.accentRed,
-                        onClick = { confirmClear = true }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically
+                        InkedBox(
+                            modifier = Modifier.weight(1f),
+                            backgroundColor = p.cardTint,
+                            onClick = {
+                                scope.launch(Dispatchers.IO) {
+                                    app.database.clearMediaOnly()
+                                    withContext(Dispatchers.Main) {
+                                        Toast.makeText(context, "Media cache cleared", Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            }
                         ) {
-                            Icon(Icons.Rounded.DeleteSweep, contentDescription = null, tint = p.cardSurface, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("CLEAR ALL", color = p.cardSurface, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("CLEAR MEDIA", color = p.ink, fontWeight = FontWeight.Black, fontSize = 12.sp)
+                            }
+                        }
+
+                        InkedBox(
+                            modifier = Modifier.weight(1f),
+                            backgroundColor = p.accentRed,
+                            onClick = { confirmClear = true }
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Rounded.DeleteSweep, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("CLEAR VAULT", color = Color.White, fontWeight = FontWeight.Black, fontSize = 12.sp)
+                            }
                         }
                     }
                 }
@@ -1223,8 +1400,31 @@ fun VaultSettingsScreen(app: ToawApp) {
     }
 }
 
+private suspend fun shareExportFile(
+    context: Context,
+    file: java.io.File,
+    mime: String,
+    title: String
+) {
+    val uri = FileProvider.getUriForFile(
+        context,
+        "${context.packageName}.fileprovider",
+        file
+    )
+    val share = Intent(Intent.ACTION_SEND).apply {
+        type = mime
+        putExtra(Intent.EXTRA_STREAM, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    withContext(Dispatchers.Main) {
+        context.startActivity(
+            Intent.createChooser(share, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    }
+}
+
 @Composable
-private fun StatCell(label: String, value: String, color: androidx.compose.ui.graphics.Color) {
+private fun StatCell(label: String, value: String, color: Color) {
     val p = LocalNotebookPalette.current
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(value, color = color, fontWeight = FontWeight.Black, fontSize = 18.sp)
@@ -1253,7 +1453,7 @@ private fun SettingToggleRow(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = p.cardSurface,
+                checkedThumbColor = p.paperBg,
                 checkedTrackColor = p.accentRed
             )
         )

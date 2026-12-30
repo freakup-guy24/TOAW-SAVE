@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 540" width="920" height="540">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B0F19"/>
+      <stop offset="55%" stop-color="#141C2B"/>
+      <stop offset="100%" stop-color="#0D1320"/>
+    </linearGradient>
+    <linearGradient id="glassLayer" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#7DD3FC" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="paperLayer" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FAF6EE"/>
+      <stop offset="100%" stop-color="#EFE6D5"/>
+    </linearGradient>
+    <linearGradient id="pulseBeam" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FF6B57"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .title { font: 900 22px system-ui, sans-serif; fill: #F8FAFC; letter-spacing: 1px; }
+      .sub { font: 700 11.5px ui-monospace, monospace; fill: #94A3B8; letter-spacing: 1.4px; }
+      .brand { font: 900 11px ui-monospace, monospace; fill: #FF6B57; letter-spacing: 1.6px; }
+      .lbl { font: 800 13px system-ui, sans-serif; fill: #1A1917; }
+      .lblLight { font: 800 13px system-ui, sans-serif; fill: #F8FAFC; }
+      .meta { font: 600 10.5px ui-monospace, monospace; fill: #CBD5E1; }
+      .metaDark { font: 600 10.5px ui-monospace, monospace; fill: #475569; }
+      .timeBadge { font: 800 11px ui-monospace, monospace; fill: #38BDF8; }
+      @keyframes floatTop { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-7px); } }
+      @keyframes floatMid { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+      @keyframes flowDot { 0% { cy: 118; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { cy: 445; opacity: 0; } }
+      .animTop { animation: floatTop 5s ease-in-out infinite; }
+      .animMid { animation: floatMid 5s ease-in-out infinite 0.5s; }
+      .dot1 { animation: flowDot 3.2s linear infinite; }
+      .dot2 { animation: flowDot 3.2s linear infinite 1.6s; }
+    </style>
+  </defs>
+  <rect width="920" height="540" rx="18" fill="url(#bgGrad)"/>
+  <circle cx="150" cy="120" r="140" fill="#E05A47" opacity="0.14" filter="url(#glow)"/>
+  <circle cx="770" cy="390" r="170" fill="#38BDF8" opacity="0.14" filter="url(#glow)"/>
+  <text x="36" y="44" class="title">TOAW-SAVE · 4D ARCHITECTURE ENGINE</text>
+  <text x="36" y="66" class="sub">3D SPATIAL STACK (X, Y, Z) + 4TH DIMENSION TIME AXIS (T0 -&gt; T3)</text>
+  <rect x="742" y="26" width="144" height="28" rx="6" fill="#1E293B" stroke="#FF6B57" stroke-width="1.5"/>
+  <text x="760" y="44" class="brand">MADE BY ASTRIX</text>
+  <g transform="translate(76, 362)">
+    <polygon points="210,0 420,65 210,130 0,65" fill="#10B981" fill-opacity="0.22" stroke="#34D399" stroke-width="2"/>
+    <polygon points="0,65 210,130 210,144 0,79" fill="#059669" fill-opacity="0.45"/>
+    <polygon points="420,65 210,130 210,144 420,79" fill="#047857" fill-opacity="0.55"/>
+    <text x="116" y="65" class="lblLight">Z1 · LOCAL SQLITE + MEDIA VAULT</text>
+    <text x="130" y="84" class="meta">Zero Cloud · JSON &amp; .TXT Export</text>
+  </g>
+  <g transform="translate(76, 276)">
+    <polygon points="210,0 420,65 210,130 0,65" fill="#3B82F6" fill-opacity="0.22" stroke="#60A5FA" stroke-width="2"/>
+    <polygon points="0,65 210,130 210,142 0,77" fill="#2563EB" fill-opacity="0.4"/>
+    <polygon points="420,65 210,130 210,142 420,77" fill="#1D4ED8" fill-opacity="0.5"/>
+    <text x="114" y="64" class="lblLight">Z2 · DELETION DIFF ENGINE</text>
+    <text x="106" y="83" class="meta">Separates Real Delete vs Read Clear</text>
+  </g>
+  <g class="animMid"><g transform="translate(76, 190)">
+    <polygon points="210,0 420,65 210,130 0,65" fill="url(#glassLayer)" stroke="#BAE6FD" stroke-width="2"/>
+    <polygon points="0,65 210,130 210,142 0,77" fill="#0284C7" fill-opacity="0.35"/>
+    <polygon points="420,65 210,130 210,142 420,77" fill="#0369A1" fill-opacity="0.45"/>
+    <text x="106" y="64" class="lblLight">Z3 · NOTIFICATION LISTENER</text>
+    <text x="98" y="83" class="meta">MessagingStyle · Bitmaps · Any App</text>
+  </g></g>
+  <g class="animTop"><g transform="translate(76, 104)">
+    <polygon points="210,0 420,65 210,130 0,65" fill="url(#paperLayer)" stroke="#1A1917" stroke-width="2.5"/>
+    <polygon points="0,65 210,130 210,142 0,77" fill="#1A1917"/>
+    <polygon points="420,65 210,130 210,142 420,77" fill="#E05A47"/>
+    <text x="110" y="62" class="lbl">Z4 · PAGE 01 NOTEBOOK UI</text>
+    <text x="102" y="81" class="metaDark">Notebook Ink · Acrylic Blur · 3D Tactile</text>
+  </g></g>
+  <line x1="286" y1="118" x2="286" y2="450" stroke="url(#pulseBeam)" stroke-width="2.5" stroke-dasharray="5 5"/>
+  <circle cx="286" cy="118" r="5" fill="#FF6B57" filter="url(#glow)" class="dot1"/>
+  <circle cx="286" cy="118" r="5" fill="#38BDF8" filter="url(#glow)" class="dot2"/>
+  <rect x="550" y="102" width="334" height="402" rx="14" fill="#1E293B" fill-opacity="0.72" stroke="#475569" stroke-width="1.5"/>
+  <text x="574" y="136" class="lblLight">4TH DIMENSION · TIME AXIS (T)</text>
+  <line x1="574" y1="150" x2="860" y2="150" stroke="#334155" stroke-width="1"/>
+  <text x="574" y="182" class="timeBadge">T0 · INCOMING SIGNAL</text>
+  <rect x="574" y="192" width="286" height="44" rx="6" fill="#0F172A" stroke="#38BDF8" stroke-width="1.2"/>
+  <text x="588" y="218" class="meta">WhatsApp: "Meet me at 7 PM" captured</text>
+  <text x="574" y="260" class="timeBadge">T1 · VAULT COMMITTED</text>
+  <rect x="574" y="270" width="286" height="44" rx="6" fill="#0F172A" stroke="#34D399" stroke-width="1.2"/>
+  <text x="588" y="296" class="meta">Written to local SQLite + media cache</text>
+  <text x="574" y="338" class="timeBadge" style="fill:#FF6B57">T2 · SENDER DELETES</text>
+  <rect x="574" y="348" width="286" height="44" rx="6" fill="#2A151B" stroke="#FF6B57" stroke-width="1.5"/>
+  <text x="588" y="374" class="meta">"This message was deleted" intercepted</text>
+  <text x="574" y="416" class="timeBadge" style="fill:#FBBF24">T3 · PRESERVED IN INK</text>
+  <rect x="574" y="426" width="286" height="48" rx="6" fill="#FAF6EE" stroke="#1A1917" stroke-width="2"/>
+  <text x="586" y="454" class="metaDark" style="font-weight:800">"Meet me at 7 PM"</text>
+  <rect x="772" y="438" width="76" height="22" rx="3" fill="#FFF1EE" stroke="#E05A47" stroke-width="1.6"/>
+  <text x="783" y="453" style="font:900 10px monospace; fill:#E05A47;">DELETED</text>
+</svg>
